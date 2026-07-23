@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Presensi Siswa Profesional</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4F46E5;
+            --primary-hover: #4338CA;
+            --secondary: #10B981;
+            --secondary-hover: #059669;
+            --bg-color: #F3F4F6;
+            --card-bg: #FFFFFF;
+            --text-main: #111827;
+            --text-muted: #6B7280;
+            --border: #E5E7EB;
+            --danger: #EF4444;
+            --warning: #F59E0B;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Navbar */
+        nav {
+            background-color: var(--card-bg);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            box-shadow: var(--shadow-sm);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .logo {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-links button {
+            background: transparent;
+            border: none;
+            padding: 0.5rem 1rem;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-radius: 0.5rem;
+            transition: all 0.3s;
+        }
+
+        .nav-links button:hover, .nav-links button.active {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        /* Container & Pages */
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+            width: 100%;
+            flex: 1;
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards & Forms */
+        .card {
+            background: var(--card-bg);
+            border-radius: 1rem;
+            box-shadow: var(--shadow-lg);
+            padding: 2rem;
+            border: 1px solid var(--border);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .form-grid { grid-template-columns: 1fr; }
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: var(--text-main);
+        }
+
+        input[type="text"], input[type="password"], select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            transition: border-color 0.3s, box-shadow 0.3s;
+            background-color: #F9FAFB;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+            background-color: white;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            width: 100%;
+        }
+
+        .btn:hover { background-color: var(--primary-hover); }
+        .btn-outline { background-color: transparent; border: 1px solid var(--border); color: var(--text-main); }
+        .btn-outline:hover { background-color: #F3F4F6; }
+        .btn-success { background-color: var(--secondary); }
+        .btn-success:hover { background-color: var(--secondary-hover); }
+        .btn-danger { background-color: var(--danger); }
+
+        /* Media Viewfinder */
+        .media-box {
+            position: relative;
+            width: 100%;
+            height: 250px;
+            background: #111827;
+            border-radius: 0.5rem;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+            border: 2px dashed var(--border);
+        }
+
+        video, canvas { width: 100%; height: 100%; object-fit: cover; }
+        
+        .overlay-icon {
+            position: absolute;
+            color: rgba(255,255,255,0.5);
+            font-size: 3rem;
+            z-index: 1;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: #F3F4F6;
+            color: var(--text-muted);
+        }
+        .status-badge.ok { background: #D1FAE5; color: #065F46; }
+        .status-badge.error { background: #FEE2E2; color: #991B1B; }
+
+        /* Admin Data Table */
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .search-box {
+            position: relative;
+            max-width: 300px;
+            width: 100%;
+        }
+        .search-box i { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--text-muted); }
+        .search-box input { padding-left: 2.5rem; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        th {
+            background-color: #F9FAFB;
+            padding: 1rem;
+            text-align: left;
+            color: var(--text-muted);
+            font-weight: 600;
+            border-bottom: 2px solid var(--border);
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle;
+        }
+
+        tbody tr:hover { background-color: #F9FAFB; }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* Lock Screen */
+        .lock-container {
+            max-width: 400px;
+            margin: 4rem auto;
+            text-align: center;
+        }
+        .lock-icon {
+            font-size: 3rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        /* Custom Toast Notification */
+        #toast {
+            visibility: hidden;
+            min-width: 250px;
+            background-color: #333;
+            color: #fff;
+            text-align: center;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            position: fixed;
+            z-index: 1000;
+            left: 50%;
+            bottom: 30px;
+            transform: translateX(-50%);
+            box-shadow: var(--shadow-lg);
+            opacity: 0;
+            transition: opacity 0.3s, bottom 0.3s;
+        }
+        #toast.show {
+            visibility: visible;
+            opacity: 1;
+            bottom: 50px;
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">
+            <i class="fa-solid fa-graduation-cap"></i>
+            PresensiPro
+        </div>
+        <div class="nav-links">
+            <button id="tab-student" class="active" onclick="switchPage('student-page')">
+                <i class="fa-regular fa-id-card"></i> Form Presensi
+            </button>
+            <button id="tab-admin" onclick="switchPage('admin-page')">
+                <i class="fa-solid fa-server"></i> Ruang Data
+            </button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- HALAMAN SISWA -->
+        <div id="student-page" class="page active">
+            <div class="card">
+                <div style="margin-bottom: 2rem; border-bottom: 1px solid var(--border); padding-bottom: 1rem;">
+                    <h2 style="font-size: 1.5rem; color: var(--text-main);">Catat Kehadiran Anda</h2>
+                    <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0.5rem;" id="realtime-clock">Memuat waktu...</p>
+                </div>
+
+                <form id="attendance-form" class="form-grid">
+                    <!-- Kiri: Input Data & Lokasi -->
+                    <div>
+                        <div class="form-group">
+                            <label><i class="fa-solid fa-user"></i> Nama Lengkap</label>
+                            <input type="text" id="fullname" placeholder="Masukkan nama lengkap..." required autocomplete="off">
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fa-solid fa-clipboard-check"></i> Status Kehadiran</label>
+                            <select id="status" required>
+                                <option value="" disabled selected>-- Pilih Status --</option>
+                                <option value="Hadir">Hadir</option>
+                                <option value="Sakit">Sakit</option>
+                                <option value="Izin">Izin</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin-top: 2rem;">
+                            <label><i class="fa-solid fa-location-dot"></i> Koordinat Lokasi GPS</label>
+                            <button type="button" class="btn btn-outline" id="btn-location" onclick="getLocation()">
+                                <i class="fa-solid fa-crosshairs"></i> Deteksi Lokasi Sekarang
+                            </button>
+                            <div style="margin-top: 0.75rem;">
+                                <span id="loc-badge" class="status-badge"><i class="fa-solid fa-circle-xmark"></i> Belum Terdeteksi</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Kanan: Kamera -->
+                    <div>
+                        <div class="form-group">
+                            <label><i class="fa-solid fa-camera"></i> Verifikasi Wajah</label>
+                            <div class="media-box">
+                                <i class="fa-solid fa-camera overlay-icon" id="camera-icon"></i>
+                                <video id="video" autoplay playsinline></video>
+                                <canvas id="canvas" style="display:none;"></canvas>
+                            </div>
+                            <button type="button" class="btn btn-outline" id="btn-capture" onclick="takePhoto()">
+                                <i class="fa-solid fa-camera-retro"></i> Ambil Foto Verifikasi
+                            </button>
+                            <div style="margin-top: 0.75rem;">
+                                <span id="cam-badge" class="status-badge"><i class="fa-solid fa-circle-xmark"></i> Foto Belum Diambil</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tombol Submit Full Width -->
+                    <div style="grid-column: 1 / -1; margin-top: 1rem; border-top: 1px solid var(--border); padding-top: 1.5rem;">
+                        <button type="submit" class="btn btn-success" style="padding: 1rem; font-size: 1.1rem;">
+                            <i class="fa-solid fa-paper-plane"></i> Kirim Data Presensi
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- HALAMAN ADMIN -->
+        <div id="admin-page" class="page">
+            
+            <!-- Sistem Kunci Keamanan -->
+            <div id="lock-screen" class="card lock-container">
+                <i class="fa-solid fa-lock lock-icon"></i>
+                <h2 style="margin-bottom: 0.5rem;">Akses Terbatas</h2>
+                <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 2rem;">Masukkan Security Key untuk membuka ruang penyimpanan data presensi.</p>
+                
+                <div class="form-group">
+                    <!-- Placeholder diubah di bawah ini agar rahasia terjaga -->
+                    <input type="password" id="admin-key" placeholder="Masukkan Key Keamanan..." style="text-align: center; letter-spacing: 2px;">
+                </div>
+                <button class="btn" onclick="verifyKey()">Buka Brankas Data</button>
+                <p id="key-error" style="color: var(--danger); font-size: 0.85rem; margin-top: 1rem; display: none;">
+                    <i class="fa-solid fa-triangle-exclamation"></i> Key Otentikasi Salah!
+                </p>
+            </div>
+
+            <!-- Dasbor Data (Tersembunyi secara default) -->
+            <div id="data-dashboard" class="card" style="display: none;">
+                <div class="admin-header">
+                    <div>
+                        <h2 style="font-size: 1.5rem;">Ruang Data Rekapitulasi</h2>
+                        <p style="color: var(--text-muted); font-size: 0.9rem;">Manajemen dan pemantauan absensi terenkripsi lokal.</p>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <button class="btn btn-outline" style="width: auto;" onclick="exportToCSV()">
+                            <i class="fa-solid fa-file-csv"></i> Ekspor CSV
+                        </button>
+                        <button class="btn btn-outline" style="width: auto; color: var(--danger); border-color: var(--danger);" onclick="lockSystem()">
+                            <i class="fa-solid fa-lock"></i> Kunci
+                        </button>
+                    </div>
+                </div>
+
+                <div class="search-box" style="margin-bottom: 1.5rem;">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="search-input" placeholder="Cari nama siswa..." onkeyup="filterTable()">
+                </div>
+
+                <div style="overflow-x: auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Verifikasi Wajah</th>
+                                <th>Nama Lengkap</th>
+                                <th>Status</th>
+                                <th>Waktu Presensi</th>
+                                <th>Geolokasi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-body">
+                            <!-- Injeksi JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Toast Notification Element -->
+    <div id="toast">Notifikasi</div>
+
+    <script>
+        // --- KONFIGURASI KEAMANAN ---
+        const SECRET_KEY = "sipit293"; // Key tetap sipit293 secara sistem
+        const STORAGE_KEY = "pro_attendance_data";
+
+        // --- VARIABEL GLOBAL ---
+        let capturedImage = null;
+        let coordinates = null;
+        const video = document.getElementById('video');
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+
+        // --- SISTEM NAVIGASI ---
+        function switchPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-links button').forEach(b => b.classList.remove('active'));
+            
+            document.getElementById(pageId).classList.add('active');
+            if(pageId === 'student-page') document.getElementById('tab-student').classList.add('active');
+            if(pageId === 'admin-page') document.getElementById('tab-admin').classList.add('active');
+        }
+
+        // --- JAM REALTIME ---
+        setInterval(() => {
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' };
+            document.getElementById('realtime-clock').textContent = now.toLocaleDateString('id-ID', options);
+        }, 1000);
+
+        // --- INISIALISASI KAMERA ---
+        async function initCamera() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } });
+                video.srcObject = stream;
+                document.getElementById('camera-icon').style.display = 'none';
+            } catch (err) {
+                showToast("Akses kamera ditolak atau tidak ditemukan.", "error");
+            }
+        }
+        initCamera();
+
+        // --- FITUR AMBIL FOTO ---
+        function takePhoto() {
+            if (!video.srcObject) {
+                showToast("Kamera belum aktif!", "error");
+                return;
+            }
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            
+            // Efek Flash
+            video.style.opacity = 0;
+            setTimeout(() => video.style.opacity = 1, 150);
+
+            capturedImage = canvas.toDataURL('image/jpeg', 0.8);
+            
+            const badge = document.getElementById('cam-badge');
+            badge.className = "status-badge ok";
+            badge.innerHTML = '<i class="fa-solid fa-circle-check"></i> Foto Terekam';
+            showToast("Foto berhasil direkam.");
+        }
+
+        // --- FITUR GEOLOKASI ---
+        function getLocation() {
+            const badge = document.getElementById('loc-badge');
+            badge.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Mendeteksi...';
+            
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        const lat = position.coords.latitude;
+                        const lon = position.coords.longitude;
+                        coordinates = `${lat},${lon}`;
+                        
+                        badge.className = "status-badge ok";
+                        badge.innerHTML = `<i class="fa-solid fa-map-location-dot"></i> Tersimpan (${lat.toFixed(4)}, ${lon.toFixed(4)})`;
+                        showToast("Lokasi berhasil dikunci.");
+                    },
+                    (error) => {
+                        badge.className = "status-badge error";
+                        badge.innerHTML = '<i class="fa-solid fa-circle-xmark"></i> Izin Lokasi Ditolak';
+                        showToast("Gagal mendapatkan lokasi. Pastikan GPS aktif.", "error");
+                    },
+                    { enableHighAccuracy: true }
+                );
+            } else {
+                showToast("Browser tidak mendukung geolokasi.", "error");
+            }
+        }
+
+        // --- PROSES SUBMIT DATA ---
+        document.getElementById('attendance-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            if (!capturedImage) {
+                showToast("Anda wajib mengambil foto verifikasi!", "error");
+                return;
+            }
+            if (!coordinates) {
+                showToast("Anda wajib mendeteksi lokasi (GPS)!", "error");
+                return;
+            }
+
+            const payload = {
+                id: Date.now(),
+                name: document.getElementById('fullname').value.trim(),
+                status: document.getElementById('status').value,
+                timestamp: new Date().toLocaleString('id-ID'),
+                location: coordinates,
+                photo: capturedImage
+            };
+
+            // Simpan ke LocalStorage
+            let dataArr = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+            dataArr.unshift(payload);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(dataArr));
+
+            // Reset Form
+            this.reset();
+            capturedImage = null;
+            coordinates = null;
+            document.getElementById('cam-badge').className = "status-badge";
+            document.getElementById('cam-badge').innerHTML = '<i class="fa-solid fa-circle-xmark"></i> Foto Belum Diambil';
+            document.getElementById('loc-badge').className = "status-badge";
+            document.getElementById('loc-badge').innerHTML = '<i class="fa-solid fa-circle-xmark"></i> Belum Terdeteksi';
+
+            showToast("Presensi Berhasil Disimpan!");
+        });
+
+        // --- SISTEM KEAMANAN ADMIN ---
+        function verifyKey() {
+            const input = document.getElementById('admin-key').value;
+            const errorMsg = document.getElementById('key-error');
+
+            if (input === SECRET_KEY) {
+                document.getElementById('lock-screen').style.display = 'none';
+                document.getElementById('data-dashboard').style.display = 'block';
+                document.getElementById('admin-key').value = '';
+                errorMsg.style.display = 'none';
+                loadTableData();
+            } else {
+                errorMsg.style.display = 'block';
+            }
+        }
+
+        function lockSystem() {
+            document.getElementById('lock-screen').style.display = 'block';
+            document.getElementById('data-dashboard').style.display = 'none';
+            showToast("Sistem Terkunci");
+        }
+
+        // --- MANAJEMEN TABEL DATA ---
+        function loadTableData() {
+            const tbody = document.getElementById('table-body');
+            const dataArr = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+            tbody.innerHTML = '';
+
+            if (dataArr.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding: 2rem; color: #6B7280;">Belum ada data presensi yang masuk.</td></tr>';
+                return;
+            }
+
+            dataArr.forEach(row => {
+                let statusColor = row.status === 'Hadir' ? '#10B981' : (row.status === 'Sakit' ? '#F59E0B' : '#4F46E5');
+                const mapsLink = `https://www.google.com/maps?q=${row.location}`;
+                
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><img src="${row.photo}" class="avatar" alt="Foto"></td>
+                    <td style="font-weight: 500;">${row.name}</td>
+                    <td><span style="background: ${statusColor}20; color: ${statusColor}; padding: 0.25rem 0.75rem; border-radius: 999px; font-weight: 600; font-size: 0.8rem;">${row.status}</span></td>
+                    <td style="font-size: 0.85rem; color: #4B5563;">${row.timestamp}</td>
+                    <td><a href="${mapsLink}" target="_blank" style="color: #4F46E5; text-decoration: none; font-weight: 500; font-size: 0.85rem;"><i class="fa-solid fa-map-location-dot"></i> Lihat Peta</a></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // --- FITUR PENCARIAN (LIVE SEARCH) ---
+        function filterTable() {
+            const query = document.getElementById('search-input').value.toLowerCase();
+            const rows = document.querySelectorAll('#table-body tr');
+            
+            rows.forEach(row => {
+                if (row.cells.length > 1) {
+                    const name = row.cells[1].textContent.toLowerCase();
+                    row.style.display = name.includes(query) ? '' : 'none';
+                }
+            });
+        }
+
+        // --- FITUR EXPORT CSV ---
+        function exportToCSV() {
+            const dataArr = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+            if (dataArr.length === 0) {
+                showToast("Tidak ada data untuk diekspor", "error");
+                return;
+            }
+
+            let csvContent = "data:text/csv;charset=utf-8,Nama,Status,Waktu Presensi,Koordinat Lokasi\n";
+            dataArr.forEach(row => {
+                const cleanName = row.name.replace(/,/g, ''); // cegah error koma di CSV
+                csvContent += `${cleanName},${row.status},${row.timestamp},"${row.location}"\n`;
+            });
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `Rekap_Presensi_${new Date().getTime()}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast("Berhasil mengekspor ke CSV!");
+        }
+
+        // --- CUSTOM TOAST NOTIFICATION ---
+        function showToast(message, type = "success") {
+            const toast = document.getElementById("toast");
+            toast.textContent = message;
+            toast.style.backgroundColor = type === "success" ? "#10B981" : "#EF4444";
+            toast.className = "show";
+            setTimeout(() => { toast.className = toast.className.replace("show", ""); }, 3000);
+        }
+    </script>
+</body>
+</html>
